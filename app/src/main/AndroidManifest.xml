@@ -1,6 +1,10 @@
 
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
+    android:label="AS Video Recorder"
+    android:icon="@drawable/as_logo"
+    android:roundIcon="@drawable/as_logo"
+    android:theme="@android:style/Theme.Material.NoActionBar">
         android:label="AS Video Recorder"
         android:theme="@android:style/Theme.Material.NoActionBar">
         <activity
