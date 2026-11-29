@@ -1,4 +1,4 @@
-package com.as.videorecorder
+package com.`as`.videorecorder
 
 import android.Manifest
 import android.app.Activity
