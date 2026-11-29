@@ -6,7 +6,10 @@
         android:label="AS Video Recorder"
         android:icon="@drawable/as_logo"
         android:roundIcon="@drawable/as_logo"
-        android:theme="@android:style/Theme.Material.NoActionBar">
+        android:theme="@android:style/Theme.Material.NoActionBar"><service
+    android:name="com.as.videorecorder.RecordingService"
+    android:exported="false"
+    android:foregroundServiceType="mediaProjection" />
 
         <activity
             android:name="com.as.videorecorder.MainActivity"
