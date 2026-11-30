@@ -133,11 +133,11 @@ class FloatingService : Service() {
         }
 
         addButton("SCREENSHOT") {
-            Toast.makeText(
-                this,
-                "Screenshot feature needs RecordingService integration",
-                Toast.LENGTH_SHORT
-            ).show()
+    Toast.makeText(
+        this,
+        "Screenshot feature needs RecordingService integration",
+        Toast.LENGTH_SHORT
+    ).show()
         }
 
         addButton("STOP RECORDING") {
