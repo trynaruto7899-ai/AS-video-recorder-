@@ -1,3 +1,4 @@
+
 package com.`as`.videorecorder
 
 import android.app.Service
@@ -27,23 +28,27 @@ class FloatingService : Service() {
         flags: Int,
         startId: Int
     ): Int {
-        if (panel == null) showPanel()
+        if (panel == null) {
+            showPanel()
+        }
         return START_NOT_STICKY
     }
 
     private fun showPanel() {
+
         if (Build.VERSION.SDK_INT >= 23 &&
-            !Settings.canDrawOverlays(this)) {
+            !Settings.canDrawOverlays(this)
+        ) {
             stopSelf()
             return
         }
 
-        windowManager = getSystemService(WINDOW_SERVICE)
-                as WindowManager
+        windowManager =
+            getSystemService(WINDOW_SERVICE) as WindowManager
 
         val layout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(16, 12, 16, 12)
+            setPadding(12, 10, 12, 10)
             setBackgroundColor(Color.rgb(8, 20, 32))
         }
 
@@ -57,44 +62,84 @@ class FloatingService : Service() {
 
         layout.addView(heading)
 
-        fun addButton(label: String, action: () -> Unit) {
+        fun addButton(
+            label: String,
+            action: () -> Unit
+        ): Button {
             val button = Button(this).apply {
                 text = label
                 setTextColor(Color.WHITE)
                 setBackgroundColor(Color.rgb(0, 100, 125))
                 isAllCaps = false
-                setOnClickListener { action() }
+                setOnClickListener {
+                    action()
+                }
             }
+
             layout.addView(button)
+            return button
         }
 
         addButton("SCREENSHOT") {
             Toast.makeText(
                 this,
-                "Screenshot feature setup is next",
+                "Screenshot feature is not ready yet",
                 Toast.LENGTH_SHORT
             ).show()
         }
 
-        addButton("PAUSE") {
+        val pauseButton = addButton("PAUSE") {
             if (!paused) {
                 sendControl(RecordingService.ACTION_PAUSE)
                 paused = true
-                Toast.makeText(this, "Paused", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    this,
+                    "Recording paused",
+                    Toast.LENGTH_SHORT
+                ).show()
+            } else {
+                sendControl(RecordingService.ACTION_RESUME)
+                paused = false
+                Toast.makeText(
+                    this,
+                    "Recording resumed",
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         }
 
-        addButton("RESUME") {
-            if (paused) {
+        pauseButton.setOnClickListener {
+            if (!paused) {
+                sendControl(RecordingService.ACTION_PAUSE)
+                paused = true
+                pauseButton.text = "RESUME"
+                Toast.makeText(
+                    this,
+                    "Recording paused",
+                    Toast.LENGTH_SHORT
+                ).show()
+            } else {
                 sendControl(RecordingService.ACTION_RESUME)
                 paused = false
-                Toast.makeText(this, "Resumed", Toast.LENGTH_SHORT).show()
+                pauseButton.text = "PAUSE"
+                Toast.makeText(
+                    this,
+                    "Recording resumed",
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         }
 
         addButton("STOP RECORDING") {
             sendControl(RecordingService.ACTION_STOP)
-            stopSelf()
+            paused = false
+            pauseButton.text = "PAUSE"
+
+            Toast.makeText(
+                this,
+                "Recording stopped. Floating panel remains.",
+                Toast.LENGTH_LONG
+            ).show()
         }
 
         panel = layout
@@ -102,11 +147,12 @@ class FloatingService : Service() {
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
-            if (Build.VERSION.SDK_INT >= 26)
+            if (Build.VERSION.SDK_INT >= 26) {
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-            else
+            } else {
                 @Suppress("DEPRECATION")
-                WindowManager.LayoutParams.TYPE_PHONE,
+                WindowManager.LayoutParams.TYPE_PHONE
+            },
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
             PixelFormat.TRANSLUCENT
         ).apply {
@@ -119,8 +165,13 @@ class FloatingService : Service() {
     }
 
     private fun sendControl(action: String) {
-        val intent = Intent(this, RecordingService::class.java)
-        intent.action = action
+        val intent = Intent(
+            this,
+            RecordingService::class.java
+        ).apply {
+            this.action = action
+        }
+
         startService(intent)
     }
 
@@ -131,6 +182,7 @@ class FloatingService : Service() {
             } catch (_: Exception) {
             }
         }
+
         panel = null
         super.onDestroy()
     }
