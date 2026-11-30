@@ -1,4 +1,3 @@
-
 package com.`as`.videorecorder
 
 import android.Manifest
@@ -35,6 +34,7 @@ class MainActivity : ComponentActivity() {
                 putExtra(RecordingService.EXTRA_RESULT_CODE, result.resultCode)
                 putExtra(RecordingService.EXTRA_DATA, result.data)
             }
+
             ContextCompat.startForegroundService(this, service)
             status.text = "Recording started"
         } else {
@@ -44,8 +44,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         window.statusBarColor = Color.rgb(8, 11, 18)
         window.navigationBarColor = Color.rgb(8, 11, 18)
+
         buildScreen()
         requestOptionalPermissions()
     }
@@ -73,38 +75,62 @@ class MainActivity : ComponentActivity() {
             setBackgroundColor(Color.rgb(8, 11, 18))
         }
 
-        fun text(value: String, size: Float, color: Int, bold: Boolean = false) =
-            TextView(this).apply {
-                text = value
-                textSize = size
-                setTextColor(color)
-                gravity = Gravity.CENTER
-                if (bold) setTypeface(null, android.graphics.Typeface.BOLD)
+        fun text(
+            value: String,
+            size: Float,
+            color: Int,
+            bold: Boolean = false
+        ) = TextView(this).apply {
+            text = value
+            textSize = size
+            setTextColor(color)
+            gravity = Gravity.CENTER
+
+            if (bold) {
+                setTypeface(null, android.graphics.Typeface.BOLD)
             }
+        }
 
-        page.addView(text("AS VIDEO RECORDER", 25f, Color.rgb(0, 229, 255), true))
+        page.addView(
+            text("AS VIDEO RECORDER", 25f, Color.rgb(0, 229, 255), true)
+        )
 
-        page.addView(text("NEON SCREEN CAPTURE", 12f, Color.LTGRAY).apply {
-            setPadding(0, 8, 0, 42)
-        })
+        page.addView(
+            text("NEON SCREEN CAPTURE", 12f, Color.LTGRAY).apply {
+                setPadding(0, 8, 0, 42)
+            }
+        )
 
-        page.addView(text("●", 54f, Color.rgb(0, 229, 255), true))
+        page.addView(
+            text("●", 54f, Color.rgb(0, 229, 255), true)
+        )
 
-        page.addView(text("Record your screen", 20f, Color.WHITE, true).apply {
-            setPadding(0, 12, 0, 8)
-        })
+        page.addView(
+            text("Record your screen", 20f, Color.WHITE, true).apply {
+                setPadding(0, 12, 0, 8)
+            }
+        )
 
         status = text("Ready to record", 14f, Color.LTGRAY).apply {
             setPadding(0, 8, 0, 28)
         }
         page.addView(status)
 
-        val start = makeButton("START RECORDING", Color.rgb(0, 150, 180))
+        val start = makeButton(
+            "START RECORDING",
+            Color.rgb(0, 150, 180)
+        )
+
         start.setOnClickListener {
             val manager =
-                getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
-            captureLauncher.launch(manager.createScreenCaptureIntent())
+                getSystemService(MEDIA_PROJECTION_SERVICE)
+                    as MediaProjectionManager
+
+            captureLauncher.launch(
+                manager.createScreenCaptureIntent()
+            )
         }
+
         page.addView(start)
 
         val controls = LinearLayout(this).apply {
@@ -112,20 +138,38 @@ class MainActivity : ComponentActivity() {
             gravity = Gravity.CENTER
         }
 
-        val pause = makeButton("PAUSE", Color.rgb(115, 85, 30))
+        val pause = makeButton(
+            "PAUSE",
+            Color.rgb(115, 85, 30)
+        )
+
         pause.setOnClickListener {
             paused = !paused
+
             sendControl(
                 if (paused) RecordingService.ACTION_PAUSE
                 else RecordingService.ACTION_RESUME
             )
+
             pause.text = if (paused) "RESUME" else "PAUSE"
-            status.text = if (paused) "Recording paused" else "Recording resumed"
+
+            status.text =
+                if (paused) "Recording paused"
+                else "Recording resumed"
         }
 
-        val stop = makeButton("STOP", Color.rgb(150, 40, 60))
+        val stop = makeButton(
+            "STOP",
+            Color.rgb(150, 40, 60)
+        )
+
         stop.setOnClickListener {
             sendControl(RecordingService.ACTION_STOP)
+
+            stopService(
+                Intent(this, FloatingService::class.java)
+            )
+
             paused = false
             pause.text = "PAUSE"
             status.text = "Recording stopped"
@@ -133,18 +177,33 @@ class MainActivity : ComponentActivity() {
 
         controls.addView(
             pause,
-            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            LinearLayout.LayoutParams(
+                0,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                1f
+            )
         )
+
         controls.addView(
             stop,
-            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            LinearLayout.LayoutParams(
+                0,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                1f
+            )
         )
+
         page.addView(controls)
 
-        val gallery = makeButton("MY GALLERY", Color.rgb(0, 110, 125))
+        val gallery = makeButton(
+            "MY GALLERY",
+            Color.rgb(0, 110, 125)
+        )
+
         gallery.setOnClickListener {
             openGallery()
         }
+
         page.addView(gallery)
 
         page.addView(
@@ -157,10 +216,12 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun openGallery() {
-        val videoList = mutableListOf<Pair<String, android.net.Uri>>()
+        val videoList =
+            mutableListOf<Pair<String, android.net.Uri>>()
 
         try {
-            val collection = MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+            val collection =
+                MediaStore.Video.Media.EXTERNAL_CONTENT_URI
 
             val projection = arrayOf(
                 MediaStore.Video.Media._ID,
@@ -171,9 +232,12 @@ class MainActivity : ComponentActivity() {
             val selectionArgs: Array<String>?
 
             if (Build.VERSION.SDK_INT >= 29) {
-                selection = "${MediaStore.MediaColumns.RELATIVE_PATH} = ?"
+                selection =
+                    "${MediaStore.MediaColumns.RELATIVE_PATH} = ?"
+
                 selectionArgs = arrayOf(
-                    Environment.DIRECTORY_MOVIES + "/AS Video Recorder/"
+                    Environment.DIRECTORY_MOVIES +
+                        "/AS Video Recorder/"
                 )
             } else {
                 selection = null
@@ -200,10 +264,11 @@ class MainActivity : ComponentActivity() {
                     val id = cursor.getLong(idColumn)
                     val name = cursor.getString(nameColumn)
 
-                    val uri = android.content.ContentUris.withAppendedId(
-                        collection,
-                        id
-                    )
+                    val uri =
+                        android.content.ContentUris.withAppendedId(
+                            collection,
+                            id
+                        )
 
                     videoList.add(Pair(name, uri))
                 }
@@ -218,17 +283,22 @@ class MainActivity : ComponentActivity() {
                 return
             }
 
-            val names = videoList.map { it.first }.toTypedArray()
+            val names =
+                videoList.map { it.first }.toTypedArray()
 
             android.app.AlertDialog.Builder(this)
                 .setTitle("AS Video Recorder - Gallery")
                 .setItems(names) { _, which ->
+
                     val videoUri = videoList[which].second
 
-                    val playIntent = Intent(Intent.ACTION_VIEW).apply {
-                        setDataAndType(videoUri, "video/mp4")
-                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    }
+                    val playIntent =
+                        Intent(Intent.ACTION_VIEW).apply {
+                            setDataAndType(videoUri, "video/mp4")
+                            addFlags(
+                                Intent.FLAG_GRANT_READ_URI_PERMISSION
+                            )
+                        }
 
                     try {
                         startActivity(playIntent)
@@ -252,7 +322,10 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun makeButton(label: String, color: Int): Button =
+    private fun makeButton(
+        label: String,
+        color: Int
+    ): Button =
         Button(this).apply {
             text = label
             textSize = 13f
@@ -264,13 +337,15 @@ class MainActivity : ComponentActivity() {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
             )
+
             p.setMargins(6, 8, 6, 8)
             layoutParams = p
         }
 
     private fun sendControl(action: String) {
         startService(
-            Intent(this, RecordingService::class.java).setAction(action)
+            Intent(this, RecordingService::class.java)
+                .setAction(action)
         )
     }
 }
