@@ -23,11 +23,9 @@ class FloatingService : Service() {
 
     private lateinit var windowManager: WindowManager
     private var root: LinearLayout? = null
-    private var controls: LinearLayout? = null
     private var paused = false
 
     private lateinit var icon: TextView
-    private lateinit var pauseButton: Button
     private lateinit var params: WindowManager.LayoutParams
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -84,13 +82,13 @@ class FloatingService : Service() {
             setPadding(4, 4, 4, 4)
         }
 
-        controls = menu
         container.addView(menu)
 
         fun addButton(
             label: String,
             action: () -> Unit
         ): Button {
+
             val button = Button(this).apply {
                 text = label
                 textSize = 12f
@@ -107,23 +105,55 @@ class FloatingService : Service() {
                     LinearLayout.LayoutParams.WRAP_CONTENT
                 )
             )
+
             return button
         }
 
-        pauseButton = addButton("PAUSE") {
+        // START RECORDING
+        addButton("START RECORDING") {
+
+            val intent = Intent(
+                this,
+                MainActivity::class.java
+            ).apply {
+                action = MainActivity.ACTION_REQUEST_RECORDING
+
+                addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP
+                )
+            }
+
+            try {
+                startActivity(intent)
+                menu.visibility = View.GONE
+            } catch (e: Exception) {
+                Toast.makeText(
+                    this,
+                    "Unable to open recording screen",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+
+        // PAUSE / RESUME
+        val pauseButton = addButton("PAUSE") {
+
             if (!paused) {
                 sendControl(RecordingService.ACTION_PAUSE)
                 paused = true
-                pauseButton.text = "RESUME"
+
                 Toast.makeText(
                     this,
                     "Recording paused",
                     Toast.LENGTH_SHORT
                 ).show()
+
             } else {
                 sendControl(RecordingService.ACTION_RESUME)
                 paused = false
-                pauseButton.text = "PAUSE"
+
                 Toast.makeText(
                     this,
                     "Recording resumed",
@@ -132,16 +162,24 @@ class FloatingService : Service() {
             }
         }
 
-        addButton("SCREENSHOT") {
-    Toast.makeText(
-        this,
-        "Screenshot feature needs RecordingService integration",
-        Toast.LENGTH_SHORT
-    ).show()
+        // Update button label
+        pauseButton.setOnClickListener {
+            if (!paused) {
+                sendControl(RecordingService.ACTION_PAUSE)
+                paused = true
+                pauseButton.text = "RESUME"
+            } else {
+                sendControl(RecordingService.ACTION_RESUME)
+                paused = false
+                pauseButton.text = "PAUSE"
+            }
         }
 
+        // STOP RECORDING
         addButton("STOP RECORDING") {
             sendControl(RecordingService.ACTION_STOP)
+
+            paused = false
 
             Toast.makeText(
                 this,
@@ -149,8 +187,12 @@ class FloatingService : Service() {
                 Toast.LENGTH_SHORT
             ).show()
 
-            paused = false
             stopSelf()
+        }
+
+        // CLOSE MENU
+        addButton("CLOSE MENU") {
+            menu.visibility = View.GONE
         }
 
         params = WindowManager.LayoutParams(
