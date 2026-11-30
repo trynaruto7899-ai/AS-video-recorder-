@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.graphics.Color
+import android.graphics.Typeface
 import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.Button
@@ -53,7 +54,7 @@ class MainActivity : ComponentActivity() {
             }
 
             ContextCompat.startForegroundService(this, service)
-            status.text = "Recording started"
+            status.text = "● RECORDING STARTED"
             paused = false
 
         } else {
@@ -64,8 +65,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        window.statusBarColor = Color.rgb(8, 11, 18)
-        window.navigationBarColor = Color.rgb(8, 11, 18)
+        window.statusBarColor = Color.rgb(3, 8, 20)
+        window.navigationBarColor = Color.rgb(3, 8, 20)
 
         buildScreen()
         requestOptionalPermissions()
@@ -103,7 +104,8 @@ class MainActivity : ComponentActivity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(24, 35, 24, 25)
-            setBackgroundColor(Color.rgb(8, 11, 18))
+
+            setBackgroundResource(R.drawable.blue_flame_bg)
         }
 
         fun makeText(
@@ -119,10 +121,7 @@ class MainActivity : ComponentActivity() {
                 gravity = Gravity.CENTER
 
                 if (bold) {
-                    setTypeface(
-                        null,
-                        android.graphics.Typeface.BOLD
-                    )
+                    setTypeface(null, Typeface.BOLD)
                 }
             }
         }
@@ -138,9 +137,9 @@ class MainActivity : ComponentActivity() {
 
         page.addView(
             makeText(
-                "NEON SCREEN CAPTURE",
+                "NEON BLUE FLAME",
                 12f,
-                Color.LTGRAY
+                Color.WHITE
             ).apply {
                 setPadding(0, 8, 0, 25)
             }
@@ -167,9 +166,10 @@ class MainActivity : ComponentActivity() {
         )
 
         status = makeText(
-            "Ready to record",
+            "● READY TO RECORD",
             14f,
-            Color.LTGRAY
+            Color.rgb(0, 255, 180),
+            true
         ).apply {
             setPadding(0, 8, 0, 20)
         }
@@ -178,7 +178,7 @@ class MainActivity : ComponentActivity() {
 
         val start = makeButton(
             "START RECORDING",
-            Color.rgb(0, 130, 160)
+            Color.rgb(0, 130, 170)
         )
 
         start.setOnClickListener {
@@ -189,13 +189,13 @@ class MainActivity : ComponentActivity() {
 
         val pause = makeButton(
             "PAUSE",
-            Color.rgb(115, 85, 30)
+            Color.rgb(100, 75, 20)
         )
 
         pause.setOnClickListener {
             sendControl(RecordingService.ACTION_PAUSE)
             paused = true
-            status.text = "Recording paused"
+            status.text = "● RECORDING PAUSED"
         }
 
         page.addView(pause)
@@ -208,27 +208,27 @@ class MainActivity : ComponentActivity() {
         resume.setOnClickListener {
             sendControl(RecordingService.ACTION_RESUME)
             paused = false
-            status.text = "Recording resumed"
+            status.text = "● RECORDING RESUMED"
         }
 
         page.addView(resume)
 
         val stop = makeButton(
             "STOP RECORDING",
-            Color.rgb(150, 40, 60)
+            Color.rgb(160, 35, 55)
         )
 
         stop.setOnClickListener {
             sendControl(RecordingService.ACTION_STOP)
             paused = false
-            status.text = "Recording stopped"
+            status.text = "● RECORDING STOPPED"
         }
 
         page.addView(stop)
 
         val showFloating = makeButton(
             "SHOW FLOATING ICON",
-            Color.rgb(0, 110, 160)
+            Color.rgb(0, 100, 160)
         )
 
         showFloating.setOnClickListener {
@@ -239,7 +239,7 @@ class MainActivity : ComponentActivity() {
 
         val hideFloating = makeButton(
             "TURN OFF FLOATING ICON",
-            Color.rgb(100, 55, 65)
+            Color.rgb(100, 45, 65)
         )
 
         hideFloating.setOnClickListener {
@@ -247,7 +247,8 @@ class MainActivity : ComponentActivity() {
                 Intent(this, FloatingService::class.java)
             )
 
-            status.text = "Floating icon turned off"
+            status.text = "FLOATING ICON OFF"
+
             Toast.makeText(
                 this,
                 "Floating icon removed",
@@ -270,9 +271,9 @@ class MainActivity : ComponentActivity() {
 
         page.addView(
             makeText(
-                "Your recorded videos",
+                "YOUR RECORDED VIDEOS",
                 12f,
-                Color.GRAY
+                Color.WHITE
             ).apply {
                 setPadding(0, 18, 0, 0)
             }
@@ -317,7 +318,7 @@ class MainActivity : ComponentActivity() {
             Intent(this, FloatingService::class.java)
         )
 
-        status.text = "Floating icon enabled"
+        status.text = "FLOATING ICON ENABLED"
     }
 
     private fun sendControl(action: String) {
@@ -333,8 +334,7 @@ class MainActivity : ComponentActivity() {
 
     private fun openGallery() {
 
-        val videoList =
-            mutableListOf<Pair<String, Uri>>()
+        val videoList = mutableListOf<Pair<String, Uri>>()
 
         try {
             val collection =
