@@ -1,6 +1,8 @@
+
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Permissions -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -12,6 +14,7 @@
         android:roundIcon="@drawable/as_logo"
         android:theme="@android:style/Theme.Material.NoActionBar">
 
+        <!-- Main Activity -->
         <activity
             android:name="com.as.videorecorder.MainActivity"
             android:exported="true">
@@ -23,10 +26,16 @@
 
         </activity>
 
+        <!-- Recording Service -->
         <service
             android:name="com.as.videorecorder.RecordingService"
             android:exported="false"
             android:foregroundServiceType="mediaProjection" />
+
+        <!-- Floating Controls Service -->
+        <service
+            android:name="com.as.videorecorder.FloatingService"
+            android:exported="false" />
 
     </application>
 
